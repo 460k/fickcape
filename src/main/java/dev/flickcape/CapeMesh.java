@@ -52,15 +52,15 @@ public final class CapeMesh {
             for (int k = 0; k < COLS; k++) {
                 float u0 = 10f * k / COLS, u1 = 10f * (k + 1) / COLS;
                 // outside
-                vertex(pose, out, light, ou[j][k], 1 + u0, v0, 1);
-                vertex(pose, out, light, ou[j][k + 1], 1 + u1, v0, 1);
-                vertex(pose, out, light, ou[j + 1][k + 1], 1 + u1, v1, 1);
                 vertex(pose, out, light, ou[j + 1][k], 1 + u0, v1, 1);
+                vertex(pose, out, light, ou[j + 1][k + 1], 1 + u1, v1, 1);
+                vertex(pose, out, light, ou[j][k + 1], 1 + u1, v0, 1);
+                vertex(pose, out, light, ou[j][k], 1 + u0, v0, 1);
                 // inside (texture runs the other way)
-                vertex(pose, out, light, in[j][k + 1], 22 - u1, v0, -1);
-                vertex(pose, out, light, in[j][k], 22 - u0, v0, -1);
-                vertex(pose, out, light, in[j + 1][k], 22 - u0, v1, -1);
                 vertex(pose, out, light, in[j + 1][k + 1], 22 - u1, v1, -1);
+                vertex(pose, out, light, in[j + 1][k], 22 - u0, v1, -1);
+                vertex(pose, out, light, in[j][k], 22 - u0, v0, -1);
+                vertex(pose, out, light, in[j][k + 1], 22 - u1, v0, -1);
             }
             // the two thin side edges
             edge(pose, out, light, in[j][0], ou[j][0], ou[j + 1][0], in[j + 1][0], 0, 1, v0, v1, 1);
@@ -79,7 +79,7 @@ public final class CapeMesh {
             float[] d, float u0, float u1, float v0, float v1, int xNormal) {
         float[][] p = {a, b, c, d};
         float[] u = {u0, u1, u1, u0}, v = {v0, v0, v1, v1};
-        for (int i = 0; i < 4; i++) {
+        for (int i = 3; i >= 0; i--) { // counter-clockwise, so lighting uses the right side
             put(pose, out, light, p[i], u[i], v[i], xNormal, xNormal == 0 ? 1 : 0, 0);
         }
     }
