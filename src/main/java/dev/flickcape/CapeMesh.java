@@ -15,8 +15,12 @@ public final class CapeMesh {
         for (int j = 0; j <= n; j++) {
             float a = (back[Math.max(0, j - 1)] + back[Math.min(n - 1, j)]) / 2f;
             float ny = (float) -Math.sin(a), nz = (float) Math.cos(a);
-            in[j] = new float[] {x, y, z};
-            ou[j] = new float[] {x, y + ny * PX, z + nz * PX};
+            float roll = (side[Math.max(0, j - 1)] + side[Math.min(n - 1, j)]) / 2f;
+            float wx = (float) Math.cos(roll);
+            float wy = (float) (-Math.sin(roll) * Math.cos(a));
+            float wz = (float) (-Math.sin(roll) * Math.sin(a));
+            in[j] = new float[] {x, y, z, wx, wy, wz};
+            ou[j] = new float[] {x, y + ny * PX, z + nz * PX, wx, wy, wz};
             if (j < n) {
                 double b = back[j], s = side[j];
                 x += (float) Math.sin(s) * PX;
@@ -51,7 +55,7 @@ public final class CapeMesh {
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer out, int light, float[] p, float dx,
             float u, float v, float nx, float ny, float nz) {
-        out.addVertex(pose, p[0] + dx, p[1], p[2]).setColor(-1).setUv(u / 64f, v / 32f)
+        out.addVertex(pose, p[0] + p[3] * dx, p[1] + p[4] * dx, p[2] + p[5] * dx).setColor(-1).setUv(u / 64f, v / 32f)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
     }
 }
