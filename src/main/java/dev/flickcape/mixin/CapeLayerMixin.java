@@ -22,9 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin {
     // Tuning. Change a number, commit, and GitHub builds a new jar.
-    @Unique private static final float LIFT = 1.0F;  // how high the cape rises
-    @Unique private static final float FOLD = 0.6F;  // how much the lower half bends further back
-    @Unique private static final float SWING = 1.5F; // sideways swing
+    @Unique private static final float LIFT = 0.75F;  // how high the cape rises when moving
+    @Unique private static final float SWING = 2.0F;  // how far it tilts sideways
+    @Unique private static final float BEND = 0.1F;   // top-to-bottom bend, 0 is a flat board
 
     @Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
             at = @At("HEAD"), cancellable = true)
@@ -36,21 +36,20 @@ public abstract class CapeLayerMixin {
         ci.cancel();
 
         // Vanilla already works out lean, step bounce and sideways drag, smoothed every frame.
-        float angle = 6.0F + state.capeLean / 2.0F + state.capeFlap;
+        float lean = state.capeLean;
         float drag = state.capeLean2;
-        if (Math.abs(angle - 6.0F) < 0.5F) angle = 6.0F; // fully at rest
+        if (lean < 1.0F) lean = 0.0F; // fully at rest
         if (Math.abs(drag) < 0.5F) drag = 0.0F;
-        float roll = Math.max(-32.0F, Math.min(32.0F, -drag * SWING));
+        float angle = 6.0F + lean * LIFT + state.capeFlap * 0.6F;
+        angle = Math.max(0.0F, Math.min(95.0F, angle));
+        float roll = Math.max(-42.0F, Math.min(42.0F, -drag * SWING));
         float[] back = new float[CapeSim.SEGMENTS];
         float[] side = new float[CapeSim.SEGMENTS];
         for (int i = 0; i < CapeSim.SEGMENTS; i++) {
             float t = i / (CapeSim.SEGMENTS - 1.0F);
-            float f = Math.max(0.0F, Math.min(1.0F, (t - 0.15F) / 0.75F));
-            float bend = 0.75F + FOLD * f * f * (3.0F - 2.0F * f);
-            back[i] = (float) Math.toRadians(Math.max(0.0F, Math.min(125.0F, angle * LIFT * bend)));
-            side[i] = (float) Math.toRadians(roll * (0.75F + 0.25F * t));
+            back[i] = (float) Math.toRadians(angle * (1.0F - BEND / 2.0F + BEND * t));
+            side[i] = (float) Math.toRadians(roll);
         }
-
         stack.pushPose();
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) ((RenderLayer<?, ?>) (Object) this).getParentModel();
         model.body.translateAndRotate(stack);
