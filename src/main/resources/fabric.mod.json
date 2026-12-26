@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "flickcape",
+  "version": "1.0.0",
+  "name": "Flick Cape",
+  "description": "Smooth cape movement with a flicked tail. Perfectly still when you are.",
+  "environment": "client",
+  "mixins": ["flickcape.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "java": ">=21" }
+}

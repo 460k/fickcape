@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.flickcape.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["AbstractClientPlayerMixin", "AvatarRenderStateMixin", "AvatarRendererMixin", "CapeLayerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
